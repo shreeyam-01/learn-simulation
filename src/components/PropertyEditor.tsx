@@ -18,7 +18,7 @@ interface PropertyEditorProps {
   onUpdate: (id: string, patch: Partial<CircuitComponent>) => void;
   onRotateSelected: () => void;
   onMirrorSelected: () => void;
-  onDuplicate: (id: string) => void;
+  onDuplicateSelected: () => void;
   onDelete: () => void;
   onClearSelection?: () => void;
   onClose?: () => void;
@@ -34,7 +34,7 @@ export const PropertyEditor: React.FC<PropertyEditorProps> = ({
   onUpdate,
   onRotateSelected,
   onMirrorSelected,
-  onDuplicate,
+  onDuplicateSelected,
   onDelete,
   onClearSelection,
   onClose,
@@ -82,6 +82,9 @@ export const PropertyEditor: React.FC<PropertyEditorProps> = ({
               <button type="button" className="action-btn" onClick={onMirrorSelected} title="Mirror all (M)">
                 <FlipHorizontal2 size={14} /> Mirror All (M)
               </button>
+              <button type="button" className="action-btn" onClick={onDuplicateSelected} title="Duplicate all (Ctrl+C)">
+                <Copy size={14} /> Duplicate All
+              </button>
             </>
           )}
           <button type="button" className="action-btn danger" onClick={onDelete} title="Delete all (D)">
@@ -114,6 +117,7 @@ export const PropertyEditor: React.FC<PropertyEditorProps> = ({
           <div><kbd>R</kbd> Rotate</div>
           <div><kbd>M</kbd> Mirror</div>
           <div><kbd>D</kbd> Delete</div>
+          <div><kbd>Ctrl+C</kbd> Duplicate</div>
         </div>
       </div>
     );
@@ -199,8 +203,8 @@ export const PropertyEditor: React.FC<PropertyEditorProps> = ({
             <FlipHorizontal2 size={14} /> Mirror
           </button>
         )}
-        <button type="button" className="action-btn" onClick={() => onDuplicate(component.id)} title="Duplicate">
-          <Copy size={14} /> Copy
+        <button type="button" className="action-btn" onClick={onDuplicateSelected} title="Duplicate (Ctrl+C)">
+          <Copy size={14} /> Duplicate
         </button>
         <button type="button" className="action-btn danger" onClick={onDelete} title="Delete (D)">
           <Trash2 size={14} />

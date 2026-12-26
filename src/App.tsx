@@ -358,26 +358,32 @@ export default function App() {
     }));
   }, [selectedCompIds, setActiveCircuit]);
 
-  const handleDuplicate = useCallback(
-    (id: string) => {
-      setActiveCircuit((prev) => {
-        const orig = prev.components.find((c) => c.id === id);
-        if (!orig) return prev;
+  const handleDuplicateSelected = useCallback(() => {
+    if (selectedCompIds.size === 0) return;
+    const newIds: string[] = [];
+    setActiveCircuit((prev) => {
+      const nextComps = [...prev.components];
+      for (const orig of prev.components) {
+        if (!selectedCompIds.has(orig.id)) continue;
         const copy: CircuitComponent = {
           ...orig,
           id: `c_${Date.now()}_${seqRef.current++}`,
-          name: makeNextName(prev.components, orig.type),
+          name: makeNextName(nextComps, orig.type),
           x: orig.x + 40,
           y: orig.y + 40,
           mos: orig.mos ? { ...orig.mos } : undefined,
           pulse: orig.pulse ? { ...orig.pulse } : undefined,
         };
-        setSelectedItems([{ kind: 'component', id: copy.id }]);
-        return { ...prev, components: [...prev.components, copy] };
-      });
-    },
-    [setActiveCircuit]
-  );
+        nextComps.push(copy);
+        newIds.push(copy.id);
+      }
+      return { ...prev, components: nextComps };
+    });
+    if (newIds.length > 0) {
+      setSelectedItems(newIds.map((id) => ({ kind: 'component', id })));
+      if (newIds.length > 1) showToast(`Duplicated ${newIds.length} items`);
+    }
+  }, [selectedCompIds, setActiveCircuit, showToast]);
 
   const handleDeleteSelection = useCallback(() => {
     if (selectedItems.length === 0) return;
@@ -479,6 +485,14 @@ export default function App() {
         handleUndo();
         return;
       }
+      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'c') {
+        const hasTextSelection = Boolean(window.getSelection()?.toString());
+        if (!hasTextSelection && selectedCompIds.size > 0) {
+          e.preventDefault();
+          handleDuplicateSelected();
+          return;
+        }
+      }
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
         e.preventDefault();
         saveWorkingCanvas(canvasDocs[WORKING_ID]);
@@ -540,6 +554,7 @@ export default function App() {
     selectedItems.length,
     selectedCompIds.size,
     handleUndo,
+    handleDuplicateSelected,
     handleRotateSelected,
     handleMirrorSelected,
     handleDeleteSelection,
@@ -935,7 +950,7 @@ export default function App() {
               onUpdate={handleUpdateComponent}
               onRotateSelected={handleRotateSelected}
               onMirrorSelected={handleMirrorSelected}
-              onDuplicate={handleDuplicate}
+              onDuplicateSelected={handleDuplicateSelected}
               onDelete={handleDeleteSelection}
               onClearSelection={() => setSelectedItems([])}
             />
@@ -1031,7 +1046,7 @@ export default function App() {
               onUpdate={handleUpdateComponent}
               onRotateSelected={handleRotateSelected}
               onMirrorSelected={handleMirrorSelected}
-              onDuplicate={handleDuplicate}
+              onDuplicateSelected={handleDuplicateSelected}
               onDelete={handleDeleteSelection}
               onClearSelection={() => setSelectedItems([])}
               onClose={() => setMobileSheetOpen(false)}
